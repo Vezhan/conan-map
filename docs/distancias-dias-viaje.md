@@ -1,8 +1,8 @@
 # Distancias en días de viaje por tierra entre ciudades de la Era Hiboria
 
-**Método:** rejilla hexagonal; ruta de menor coste. Cada hexágono mide unas 33 millas (≈ 53 km) de centro a centro (cálculo con la escala del Hyborian Atlas, 1" = 850 millas; margen 49–57 km). Cada hexágono al que se entra cuesta, para un **grupo ligero a caballo** (ritmo base, ~33 millas/día en llanura): 1 día (llanura), 2 días (desierto, colinas, pantano, bosque, tundra) o 3 días (jungla, montaña). El mar y los lagos no se cruzan. † = ciudad muerta.
+**Método:** rejilla hexagonal; ruta de menor coste. Cada hexágono mide **10 leguas castellanas** (1 legua = 5,57 km; ≈ 56 km) de centro a centro, ajustado a la escala del Hyborian Atlas (1" = 850 millas; margen 49–57 km). Cada hexágono al que se entra cuesta, para un **grupo ligero a caballo** (ritmo base, 10 leguas/día en llanura): 1 día (llanura), 2 días (desierto, colinas, pantano, bosque, tundra) o 3 días (jungla, montaña). El mar y los lagos no se cruzan. † = ciudad muerta.
 
-**Ritmos:** *Caballo* = grupo ligero montado (base). *A pie* = ×1,5 (~22 millas/día en llanura). *Caravana* = ×2,5 (~13 millas/día en llanura). Los días de a pie y caravana se redondean hacia arriba. La marca «>14» se refiere a los días a caballo.
+**Ritmos:** *Caballo* = grupo ligero montado (base). *A pie* = ×1,5 (~6,7 leguas/día en llanura). *Caravana* = ×2,5 (4 leguas/día en llanura). Los días de a pie y caravana se redondean hacia arriba. La marca «>14» se refiere a los días a caballo.
 
 **Rumbo:** dirección aproximada del destino respecto al origen (N, NE, SE, S, SO, NO). Las filas marcadas «>14 días» se añaden solo cuando la ciudad tiene menos de 10 vecinos dentro de 14 días.
 
