@@ -52,7 +52,7 @@ body.open #mb{left:320px}
     <div class="lab">Destino</div>
     <div class="row"><input type="text" id="d" list="dl" placeholder="Ciudad o clic en el mapa" autocomplete="off" style="flex:1"><button type="button" id="pd" title="Elegir en el mapa">⌖</button></div>
   </div>
-  <div class="row"><button type="button" id="addstop">+ Parada</button><button type="button" id="clr">Borrar ruta</button><button type="button" id="km" aria-pressed="false" style="margin-left:auto">Kilómetros</button></div>
+  <div class="row"><button type="button" id="addstop">+ Parada</button><button type="button" id="clr">Borrar ruta</button><button type="button" id="km" aria-pressed="true" style="margin-left:auto">Millas</button></div>
   <div id="res" aria-live="polite">Toca el mapa o elige ciudades para calcular una ruta por tierra.</div>
   <div class="row"><label><input type="checkbox" id="ly1" checked> Ciudades</label><label><input type="checkbox" id="ly2" checked> Posición aproximada</label><label><input type="checkbox" id="ly3"> Países</label><label><input type="checkbox" id="en" checked> Realzar colores</label></div>
   <div class="cr2"><b>Mapa:</b> «Hyboria» © Chrysagon (2004), <a href="http://chrysagon.free.fr/hyboria.htm" target="_blank" rel="noopener">chrysagon.free.fr</a>. Usado con permiso del autor, sin uso comercial ni publicidad. Conan y Hiboria son marcas de sus titulares.</div>
@@ -68,7 +68,7 @@ const R=D.R,H15=1.5*R,h=D.h,rows=D.rows,cols=D.cols,N=cols*rows,W=D.W,H=D.H;
 const T=new Uint8Array(N),RD=new Uint8Array(N),RV=new Uint8Array(N);
 for(let i=0;i<N;i++)T[i]=parseInt(D.terr[i],36)&15;(D.roads||[]).forEach(i=>RD[i]=1);(D.rivers||[]).forEach(i=>RV[i]=1);
 const BASE=[1,2,3,3,2,2,0,2,2],NM=['Llanura','Desierto','Montaña','Jungla','Colinas','Pantano','Agua','Bosque','Tundra'];
-const S=D.S,MI=D.MI;                         // coste por hex (factor) y millas por hex
+const S=D.S,MI=60/1.609344;                  // coste por hex (factor) y millas por hex (60 km por hex)
 const POI=D.poi;
 // ---- países (aproximados): una letra por hexágono, código-48 = id; 0 sin país, 1 sin reino ----
 const CT=D.ctry||'',CN=D.cn||[],CL=D.cl||[];
@@ -122,7 +122,7 @@ function route(a,b){const dist=new Float64Array(N).fill(1e9),prev=new Int32Array
   if(dist[b]>=1e9)return null;const path=[];for(let v=b;v!==-1;v=prev[v])path.push(v);return path.reverse();}
 // ---- estado de la ruta ----
 let pts=[null,null];                          // [origen, ...paradas, destino]: {x,y,name}
-let picking=null,hov=null,view={x:0,y:0,w:W,h:H},img=new Image(),imgOK=false,useKm=false,paths=[],sel=null;
+let picking=null,hov=null,view={x:0,y:0,w:W,h:H},img=new Image(),imgOK=false,useKm=true,paths=[],sel=null;
 img.onload=()=>{imgOK=true;req();};img.src='hyboria.jpg';
 const byName=new Map(POI.map(p=>[p.n.toLowerCase(),p]));
 $('dl').innerHTML=POI.map(p=>'<option value="'+p.n.replace(/"/g,'&quot;')+'">').join('');
