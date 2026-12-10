@@ -7,9 +7,10 @@ Uso:
 
 HTML_RUTAS = rutas-hiboria.html del proyecto (lleva datos, mapa, red de ciudades y reglas incrustados).
 Por defecto: red de ciudades vecinas (X=14 dias) y viaje por mar permitido. --sin-red = ruta directa hex a hex; --sin-mar = solo tierra.
-Distancia estimada = hexagonos recorridos x 26 millas (hexagono de 30 millas vertice a vertice = 25,98 millas entre centros).
-Por defecto se muestra en millas; con --km se convierte a kilometros (1 milla = 1,609344 km).
+Distancia estimada = hexagonos recorridos x 60 km (hexagono de 60 km de centro a centro = 37,28 millas).
+Por defecto se muestra en kilometros; con --mi se convierte a millas (1 milla = 1,609344 km).
 Modelo: 3 hex/dia en mar; tierra llanura 1 dia/hex, desierto/colinas/pantano/bosque/tundra 2, montana/jungla 3.
+Ritmos (multiplican los dias de tierra): caballo x1 (60 km/dia en llanura, base), a pie x2 (30), caravana o ejercito x3 (20).
 """
 import sys, re, json, io, base64, heapq, argparse, unicodedata
 from PIL import Image, ImageDraw, ImageFont
@@ -293,12 +294,14 @@ class Net:
         return out
 
 
-UNIT_KM = '--km' in sys.argv
-if UNIT_KM:
-    sys.argv.remove('--km')
+HEX_KM = 60.0
+UNIT_KM = '--mi' not in sys.argv
+for _f in ('--mi', '--km'):
+    if _f in sys.argv:
+        sys.argv.remove(_f)
 
 def km(n):
-    v = n * 15 * 3 ** .5 * (1.609344 if UNIT_KM else 1)
+    v = n * HEX_KM / (1 if UNIT_KM else 1.609344)
     return f'{round(v):,}'.replace(',', '.') + (' km' if UNIT_KM else ' mi')
 
 
@@ -314,7 +317,7 @@ def main():
     ap.add_argument('--embarque', type=float, default=0.0); ap.add_argument('--lista', action='store_true')
     ap.add_argument('--evitar', default='', help='ciudades o paises a evitar, separados por comas')
     ap.add_argument('--escala', type=float, default=1.0, help='escala del mapa (1 = 3850 px de ancho)')
-    ap.add_argument('--ritmo', default='pie', help='ritmo en tierra: pie (26 mi/dia), caravana (18), ejercito (18), caballo (40) o un numero de millas/dia')
+    ap.add_argument('--ritmo', default='caballo', help='ritmo en tierra: caballo (x1, 60 km/dia en llanura), pie (x2, 30), caravana o ejercito (x3, 20) o un numero de km/dia')
     a = ap.parse_args()
     D, img0, E, EP = load(a.html)
     nodes = D['nodes']
@@ -330,11 +333,11 @@ def main():
         sys.exit(f'Nombre no valido o ambiguo: {q!r} ({[nodes[i][0] for i in c][:6]})')
     pts = [find(a.origen)] + [find(x) for x in a.paradas.split(',') if x.strip()] + [find(a.destino)]
     if len(pts) > 7: sys.exit('Maximo 5 paradas')
-    RITMOS = {'pie': 26, 'caravana': 18, 'ejercito': 18, 'ejército': 18, 'caballo': 40}
-    try: mpd = RITMOS.get(norm(a.ritmo)) or float(a.ritmo)
-    except ValueError: sys.exit(f'--ritmo no valido: {a.ritmo!r} (pie, caravana, ejercito, caballo o millas/dia)')
-    if mpd <= 0: sys.exit('--ritmo debe ser positivo')
-    PF = 26 / mpd
+    RITMOS = {'caballo': 1, 'pie': 2, 'caravana': 3, 'ejercito': 3, 'ejército': 3}
+    try: PF = RITMOS.get(norm(a.ritmo)) or HEX_KM / float(a.ritmo)
+    except ValueError: sys.exit(f'--ritmo no valido: {a.ritmo!r} (caballo, pie, caravana, ejercito o km/dia)')
+    if PF <= 0: sys.exit('--ritmo debe ser positivo')
+    mpd = HEX_KM / PF  # km/dia en llanura
     P = Net(D, PF); use_sea = not a.sin_mar
     net_on = not a.sin_red
     if net_on and E is None:
@@ -414,7 +417,7 @@ def main():
     lines = [('t', f"{nodes[pts[0]][0]} → {nodes[pts[-1]][0]}"),
              ('b', f"{fmt(tot)} días  ·  ≈ {km(hl + sh)}" + (f"  ·  {len(pts)-2} parada(s)" if len(pts) > 2 else '')),
              ('s', f"Tierra {fmt(tl)} d ({km(hl)})  ·  Mar {fmt(st)} d ({km(sh)})" + (f"  ·  Embarque {fmt(emb)} d" if emb else ''))]
-    lines.append(('s', ('Red de ciudades vecinas' if net_on else 'Ruta directa') + f"  ·  Ritmo en tierra: {mpd:g} {'km' if UNIT_KM else 'mi'}/día".replace(f'{mpd:g} km', f'{round(mpd * 1.609344)} km')))
+    lines.append(('s', ('Red de ciudades vecinas' if net_on else 'Ruta directa') + f"  ·  Ritmo en tierra: {round(mpd) if UNIT_KM else round(mpd / 1.609344)} {'km' if UNIT_KM else 'mi'}/día en llanura"))
     if desc_ev: lines.append(('s', 'Evitado: ' + '; '.join(desc_ev)))
     rows_t = []
     for i, n in enumerate(th):

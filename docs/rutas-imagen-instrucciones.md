@@ -9,8 +9,8 @@ Cuando el usuario pida «la ruta de A a B» (o una imagen de ella), generar un P
 ## Pasos
 1. `project_read` de `claude/rutas-hiboria.html` y de `claude/rutas.py`. Al ser grande, la herramienta guarda el HTML en un archivo local y devuelve su ruta. El script llega como texto: guardarlo como `rutas.py`.
 2. Ver nombres válidos si hay dudas: `python3 rutas.py RUTA_HTML --lista` (formato `Ciudad | Reino`). Admite coincidencia parcial sin tildes si es única.
-3. Generar: `python3 rutas.py RUTA_HTML salida.png ORIGEN DESTINO [--paradas "A,B"] [--evitar "Ghaza,Argos"] [--sin-mar] [--sin-red] [--embarque DIAS] [--ritmo pie|caravana|ejercito|caballo|MILLAS] [--km]`
-   - `--ritmo`: ritmo en tierra, en millas/día en llanura. Pie 26 (por defecto), caravana 18, ejército 18, caballo 40. Los días de tierra se multiplican por 26/ritmo; el mar no cambia. La red de ciudades vecinas se define a ritmo de a pie.
+3. Generar: `python3 rutas.py RUTA_HTML salida.png ORIGEN DESTINO [--paradas "A,B"] [--evitar "Ghaza,Argos"] [--sin-mar] [--sin-red] [--embarque DIAS] [--ritmo caballo|pie|caravana|ejercito|KM_DIA] [--mi]`
+   - `--ritmo`: ritmo en tierra. Caballo ×1 (60 km/día en llanura, por defecto y base), pie ×2 (30), caravana o ejército ×3 (20), o un número de km/día en llanura. Los días de tierra se multiplican por el factor; el mar no cambia. La red de ciudades vecinas se define a ritmo de caballo.
    - Hasta 5 paradas intermedias obligatorias, en orden.
    - **Por defecto usa la red de ciudades vecinas y permite el mar.**
    - `--sin-red`: ruta directa hex a hex (la más corta posible, sin pasar por ciudades vecinas).
@@ -36,8 +36,8 @@ Cuando el usuario pida «la ruta de A a B» (o una imagen de ella), generar un P
 Mapa recortado a la ruta con hexágonos rojos (tierra) y morados (mar y acceso a puerto), marcadores A/B y paradas numeradas, y un panel con total de días, días por tipo de terreno y desglose por tramo (cada tramo es una conexión entre ciudades vecinas).
 
 ## Reglas del modelo (por si hay que explicarlas)
-- Hexágono de 30 millas de vértice a vértice (lado 15 millas, 25,98 millas entre centros, ≈ 585 mi²; ≈ 48 km, 42 km y ≈ 1.515 km²). Un día de camino en llanura = 1 hexágono ≈ 26 millas (42 km). Mar: 3 hexágonos/día.
-- Millas estimadas = hexágonos recorridos × 26 (25,98) (tierra, mar y total); en kilómetros, × 1,609344. La imagen (por defecto millas, `--km` para kilómetros) y la página (interruptor millas/kilómetros) las muestran junto a los días. Es una estimación: no cuenta rodeos dentro del hexágono.
+- Hexágono de 60 km de centro a centro (≈ 37,3 millas; 69,3 km de vértice a vértice, lado 34,6 km, ≈ 3.118 km²). Un día a caballo en llanura = 1 hexágono = 60 km; a pie ×2 (30 km/día), caravana o ejército ×3 (20 km/día). Mar: 3 hexágonos/día.
+- Kilómetros estimados = hexágonos recorridos × 60 (tierra, mar y total); en millas, ÷ 1,609344. La imagen (por defecto kilómetros, `--mi` para millas) y la página (interruptor kilómetros/millas) las muestran junto a los días. Es una estimación: no cuenta rodeos dentro del hexágono.
 - Tierra, días por hexágono: llanura 1; desierto, colinas, pantano, bosque y tundra 2; montaña y jungla 3. El agua no se cruza a pie. Los ríos y los caminos no están modelados.
 - Los barcos solo paran en ciudades costeras e islas (no atraviesan puertos ni islas).
 - Terreno actualizado el 23/11/2026: se quitaron las colinas manuales del centro de Shem (ahora llanura) y se añadieron bosque y tundra (Pictland y Marcas Bossonianas pasan de jungla a bosque; Khitai pasa de jungla a bosque salvo «Lost Jungle»; bosques parciales en Aquilonia, Nemedia, Zingara, Gunderland, Pedassa, Koth y Colchian; tundra y taiga en el norte).
